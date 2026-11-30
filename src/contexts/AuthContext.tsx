@@ -8,38 +8,41 @@ import {
 } from 'firebase/auth'
 import { doc, getDoc, setDoc, serverTimestamp } from 'firebase/firestore'
 import { auth, db, googleProvider } from '../lib/firebase'
+import { claimLocalData, clearPersonalData, restoreLocalProfile } from '../lib/localData'
 
 interface AuthContextValue {
-  user:             User | null
-  loading:          boolean
-  isPro:            boolean
+  user: User | null
+  loading: boolean
+  isPro: boolean
   signInWithGoogle: () => Promise<void>
-  signInWithEmail:  (email: string, password: string) => Promise<void>
-  signUpWithEmail:  (email: string, password: string) => Promise<void>
-  signInAsGuest:    () => Promise<void>
-  signOutUser:      () => Promise<void>
+  signInWithEmail: (email: string, password: string) => Promise<void>
+  signUpWithEmail: (email: string, password: string) => Promise<void>
+  signInAsGuest: () => Promise<void>
+  signOutUser: () => Promise<void>
 }
 
 const AuthContext = createContext<AuthContextValue | null>(null)
 
 export function AuthProvider({ children }: { children: ReactNode }) {
-  const [user,    setUser]    = useState<User | null>(null)
+  const [user, setUser] = useState<User | null>(null)
   const [loading, setLoading] = useState(true)
-  const [isPro,   setIsPro]   = useState(false)
+  const [isPro, setIsPro] = useState(false)
 
   useEffect(() => {
     const unsub = onAuthStateChanged(auth, async (u) => {
+      // Must run before setUser so that no screen reads another user's data.
+      if (u) claimLocalData(u.uid)
       setUser(u)
       if (u) {
-        const ref  = doc(db, 'users', u.uid)
+        const ref = doc(db, 'users', u.uid)
         const snap = await getDoc(ref)
         if (!snap.exists()) {
           await setDoc(ref, {
-            email:       u.email,
+            email: u.email,
             displayName: u.displayName,
-            createdAt:   serverTimestamp(),
-            plan:        'free',
-            conditions:  [],
+            createdAt: serverTimestamp(),
+            plan: 'free',
+            conditions: [],
             medications: [],
           })
         } else {
@@ -48,6 +51,8 @@ export function AuthProvider({ children }: { children: ReactNode }) {
           // 데이터도 그대로 보존되지만 Firestore 문서에는 여전히 email: null 이 남아있으므로
           // 실제 계정 정보로 채워준다.
           const data = snap.data()
+          // Skip if the user changed while the document was loading.
+          if (data && auth.currentUser?.uid === u.uid) restoreLocalProfile(data)
           if (!u.isAnonymous && (data?.email !== u.email || data?.displayName !== u.displayName)) {
             await setDoc(ref, { email: u.email, displayName: u.displayName }, { merge: true })
           }
@@ -80,7 +85,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     await signInWithPopup(auth, googleProvider)
   }
 
-  const signInWithEmail  = async (email: string, password: string) => {
+  const signInWithEmail = async (email: string, password: string) => {
     // 기존에 가입된 이메일/비밀번호로 "로그인"하는 경우는 완전히 별도의 계정이므로
     // 게스트 데이터와 자동으로 합치지 않는다 (서로 다른 사람의 데이터일 수 있어 임의 병합은 위험).
     await signInWithEmailAndPassword(auth, email, password)
@@ -88,7 +93,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
 
   // 게스트(익명) 세션 도중 이메일로 "새 계정 만들기"를 하는 경우: signInWithGoogle과 동일하게
   // linkWithCredential로 기존 uid에 이메일/비밀번호를 연결해 데이터를 보존한다.
-  const signUpWithEmail  = async (email: string, password: string) => {
+  const signUpWithEmail = async (email: string, password: string) => {
     if (auth.currentUser?.isAnonymous) {
       const credential = EmailAuthProvider.credential(email, password)
       await linkWithCredential(auth.currentUser, credential)
@@ -96,8 +101,11 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     }
     await createUserWithEmailAndPassword(auth, email, password)
   }
-  const signInAsGuest    = async () => { await signInAnonymously(auth) }
-  const signOutUser      = async () => { await signOut(auth) }
+  const signInAsGuest = async () => { await signInAnonymously(auth) }
+  const signOutUser = async () => {
+    await signOut(auth)
+    clearPersonalData()
+  }
 
   return (
     <AuthContext.Provider value={{
