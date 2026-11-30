@@ -1,4 +1,5 @@
 import { useState } from 'react'
+import type { User } from 'firebase/auth'
 import { LineChart, Line, XAxis, YAxis, ResponsiveContainer } from 'recharts'
 import type { ChronicCondition } from '../types'
 import { useLanguage } from '../contexts/LanguageContext'
@@ -20,8 +21,18 @@ const DEMO_TREND = [
 const ONBOARDING_KEY_PREFIX = 'symply-onboarded:'
 const PROFILE_KEY = 'symply-profile'
 
-export function hasOnboarded(uid: string): boolean {
-  return localStorage.getItem(ONBOARDING_KEY_PREFIX + uid) === 'true'
+// A returning account signs in long after it was created. This covers a new
+// browser or device, where the local flag does not exist yet.
+function isReturningAccount(user: User): boolean {
+  if (user.isAnonymous) return false
+  const createdAt = Date.parse(user.metadata.creationTime ?? '')
+  const lastSignInAt = Date.parse(user.metadata.lastSignInTime ?? '')
+  return lastSignInAt - createdAt > 60_000
+}
+
+export function hasOnboarded(user: User): boolean {
+  if (localStorage.getItem(ONBOARDING_KEY_PREFIX + user.uid) === 'true') return true
+  return isReturningAccount(user)
 }
 
 function markOnboarded(uid: string) {
@@ -29,15 +40,15 @@ function markOnboarded(uid: string) {
 }
 
 const CONDITIONS: { value: ChronicCondition; labelKey: string; emoji: string }[] = [
-  { value: 'PCOS',                 labelKey: 'condition_PCOS',                emoji: '🔄' },
-  { value: 'endometriosis',        labelKey: 'condition_endometriosis',        emoji: '🌸' },
-  { value: 'fibromyalgia',         labelKey: 'condition_fibromyalgia',         emoji: '💜' },
-  { value: 'lupus',                labelKey: 'condition_lupus',                emoji: '🦋' },
+  { value: 'PCOS', labelKey: 'condition_PCOS', emoji: '🔄' },
+  { value: 'endometriosis', labelKey: 'condition_endometriosis', emoji: '🌸' },
+  { value: 'fibromyalgia', labelKey: 'condition_fibromyalgia', emoji: '💜' },
+  { value: 'lupus', labelKey: 'condition_lupus', emoji: '🦋' },
   { value: 'rheumatoid_arthritis', labelKey: 'condition_rheumatoid_arthritis', emoji: '🦴' },
-  { value: 'crohns',               labelKey: 'condition_crohns',               emoji: '🫁' },
-  { value: 'ibs',                  labelKey: 'condition_ibs',                  emoji: '⚡' },
-  { value: 'chronic_fatigue',      labelKey: 'condition_chronic_fatigue',      emoji: '😴' },
-  { value: 'other',                labelKey: 'condition_other',                emoji: '➕' },
+  { value: 'crohns', labelKey: 'condition_crohns', emoji: '🫁' },
+  { value: 'ibs', labelKey: 'condition_ibs', emoji: '⚡' },
+  { value: 'chronic_fatigue', labelKey: 'condition_chronic_fatigue', emoji: '😴' },
+  { value: 'other', labelKey: 'condition_other', emoji: '➕' },
 ]
 
 type SlideId = 'welcome' | 'problem' | 'how' | 'conditions' | 'ready'
@@ -113,11 +124,11 @@ export default function OnboardingPage({ onComplete }: { onComplete: () => void 
 
   // Slide content from translations
   const SLIDES: Record<SlideId, { icon: string | null; title: string; body: string | null }> = {
-    welcome:    { icon: '💜', title: o.slide_welcome_title,    body: o.slide_welcome_body },
-    problem:    { icon: '😔', title: o.slide_problem_title,    body: o.slide_problem_body },
-    how:        { icon: '✨', title: o.slide_how_title,         body: null },
-    conditions: { icon: null,  title: o.slide_conditions_title, body: o.slide_conditions_body },
-    ready:      { icon: '🚀', title: o.slide_ready_title,      body: o.slide_ready_body },
+    welcome: { icon: '💜', title: o.slide_welcome_title, body: o.slide_welcome_body },
+    problem: { icon: '😔', title: o.slide_problem_title, body: o.slide_problem_body },
+    how: { icon: '✨', title: o.slide_how_title, body: null },
+    conditions: { icon: null, title: o.slide_conditions_title, body: o.slide_conditions_body },
+    ready: { icon: '🚀', title: o.slide_ready_title, body: o.slide_ready_body },
   }
 
   const slide = SLIDES[slideId]
@@ -226,7 +237,7 @@ export default function OnboardingPage({ onComplete }: { onComplete: () => void 
                   <LineChart data={DEMO_TREND} margin={{ top: 4, right: 4, left: -24, bottom: 0 }}>
                     <XAxis dataKey="d" tick={{ fontSize: 9 }} />
                     <YAxis domain={[0, 10]} tick={{ fontSize: 9 }} width={20} />
-                    <Line type="monotone" dataKey="pain"    stroke="#ef4444" strokeWidth={2} dot={false} isAnimationActive={false} />
+                    <Line type="monotone" dataKey="pain" stroke="#ef4444" strokeWidth={2} dot={false} isAnimationActive={false} />
                     <Line type="monotone" dataKey="fatigue" stroke="#7c3aed" strokeWidth={2} dot={false} isAnimationActive={false} />
                   </LineChart>
                 </ResponsiveContainer>

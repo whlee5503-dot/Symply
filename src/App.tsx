@@ -47,7 +47,7 @@ function AppRoutes() {
   // 로그인한 사용자(uid)가 바뀔 때마다(게스트 진입, 다른 계정으로 전환 등) 온보딩 완료 여부를
   // 그 uid 기준으로 다시 계산한다. uid별로 저장되므로 다른 계정의 온보딩 상태를 물려받지 않는다.
   useEffect(() => {
-    if (user) setOnboarded(hasOnboarded(user.uid))
+    if (user) setOnboarded(hasOnboarded(user))
   }, [user?.uid])
 
   if (loading) {
