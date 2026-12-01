@@ -6,7 +6,8 @@ import { doc, getDoc, updateDoc } from 'firebase/firestore'
 import { db } from '../lib/firebase'
 import { verifyAndActivatePro } from '../lib/polar'
 import UpgradeModal from '../components/UpgradeModal'
-import { isRunningInTWA } from '../lib/platform'
+import { isRunningInTWA, isKakaoInApp } from '../lib/platform'
+import KakaoLoginNotice from '../components/KakaoLoginNotice'
 import type { ChronicCondition, Medication } from '../types'
 import {
   loadNotifSettings, requestPermission, applyNotifSettings,
@@ -220,7 +221,13 @@ export default function SettingsPage() {
   // 게스트(익명) 사용자가 Google로 계정을 연결한다.
   // AuthContext의 signInWithGoogle이 이미 익명 세션이면 linkWithPopup을 쓰도록
   // 되어 있으므로, 여기서는 그냥 호출하고 에러만 처리하면 된다.
+  const [showKakaoNotice, setShowKakaoNotice] = useState(false)
+
   async function handleGuestLinkGoogle() {
+    if (isKakaoInApp()) {
+      setShowKakaoNotice(true)
+      return
+    }
     setGuestLinkError('')
     setGuestLinkBusy(true)
     try {
@@ -513,6 +520,7 @@ export default function SettingsPage() {
                 </svg>
                 {t.settings.guest_link_google}
               </button>
+              {showKakaoNotice && <KakaoLoginNotice isGuest onClose={() => setShowKakaoNotice(false)} />}
 
               {!showGuestEmailForm ? (
                 <button

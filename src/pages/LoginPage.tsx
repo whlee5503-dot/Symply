@@ -1,6 +1,8 @@
 import { useState } from 'react'
 import { useAuth } from '../contexts/AuthContext'
 import { useLanguage } from '../contexts/LanguageContext'
+import { isKakaoInApp } from '../lib/platform'
+import KakaoLoginNotice from '../components/KakaoLoginNotice'
 
 function authErrorMessage(err: unknown, t: typeof TEXT['en']): string {
   const code = (err as { code?: string })?.code ?? ''
@@ -105,7 +107,24 @@ export default function LoginPage() {
       setBusy(false)
     }
   }
+  const [showKakaoNotice, setShowKakaoNotice] = useState(false)
+  const [googleFailed, setGoogleFailed] = useState(false)
 
+  async function handleGoogle() {
+    if (isKakaoInApp()) {
+      setShowKakaoNotice(true)
+      return
+    }
+    setGoogleFailed(false)
+    try {
+      await signInWithGoogle()
+    } catch (err) {
+      const code = (err as { code?: string })?.code
+      // Closing the popup is the user's choice, not an error.
+      if (code === 'auth/popup-closed-by-user' || code === 'auth/cancelled-popup-request') return
+      setGoogleFailed(true)
+    }
+  }
   async function handleGuest() {
     setError('')
     setBusy(true)
@@ -136,7 +155,7 @@ export default function LoginPage() {
           {t.hint}
         </p>
         <button
-          onClick={signInWithGoogle}
+          onClick={handleGoogle}
           style={{ width: '100%', display: 'flex', alignItems: 'center', justifyContent: 'center', gap: '12px', padding: '16px 24px', borderRadius: '14px', border: '1px solid #ede9fe', backgroundColor: '#ffffff', color: '#1e1b4b', fontSize: '1rem', fontWeight: 600, cursor: 'pointer', boxShadow: '0 2px 8px rgba(0,0,0,0.08)' }}
         >
           <svg width="20" height="20" viewBox="0 0 48 48">
@@ -147,6 +166,8 @@ export default function LoginPage() {
           </svg>
           {t.google}
         </button>
+        {googleFailed && <p style={{ color: '#dc2626', fontSize: '0.8rem', marginTop: '10px' }}>{t.errGeneric}</p>}
+        {showKakaoNotice && <KakaoLoginNotice onClose={() => setShowKakaoNotice(false)} />}
 
         {!showEmailForm ? (
           <>

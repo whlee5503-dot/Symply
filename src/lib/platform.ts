@@ -35,3 +35,12 @@ detectTWA()
 export function isRunningInTWA(): boolean {
   return detectTWA()
 }
+
+// KakaoTalk opens links in its own in-app browser, where Google sign-in is unreliable.
+export function isKakaoInApp(): boolean {
+  return /KAKAOTALK/i.test(navigator.userAgent)
+}
+
+export function openFromKakaoInApp(url: string): void {
+  window.location.href = `kakaotalk://web/openExternal?url=${encodeURIComponent(url)}`
+}
