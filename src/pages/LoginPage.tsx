@@ -3,6 +3,7 @@ import { useAuth } from '../contexts/AuthContext'
 import { useLanguage } from '../contexts/LanguageContext'
 import { isKakaoInApp } from '../lib/platform'
 import KakaoLoginNotice from '../components/KakaoLoginNotice'
+import PasswordInput from '../components/PasswordInput'
 
 function authErrorMessage(err: unknown, t: typeof TEXT['en']): string {
   const code = (err as { code?: string })?.code ?? ''
@@ -189,8 +190,8 @@ export default function LoginPage() {
               type="email" required autoComplete="email" placeholder={t.emailLabel}
               value={email} onChange={e => setEmail(e.target.value)} style={inputStyle}
             />
-            <input
-              type="password" required autoComplete={mode === 'signin' ? 'current-password' : 'new-password'}
+            <PasswordInput
+              required autoComplete={mode === 'signin' ? 'current-password' : 'new-password'}
               placeholder={t.passwordLabel} value={password}
               onChange={e => setPassword(e.target.value)} style={inputStyle}
             />

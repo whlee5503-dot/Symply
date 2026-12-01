@@ -8,6 +8,7 @@ import { verifyAndActivatePro } from '../lib/polar'
 import UpgradeModal from '../components/UpgradeModal'
 import { isRunningInTWA, isKakaoInApp } from '../lib/platform'
 import KakaoLoginNotice from '../components/KakaoLoginNotice'
+import PasswordInput from '../components/PasswordInput'
 import type { ChronicCondition, Medication } from '../types'
 import {
   loadNotifSettings, requestPermission, applyNotifSettings,
@@ -544,8 +545,8 @@ export default function SettingsPage() {
                       color: 'var(--color-text)', fontSize: '0.88rem', boxSizing: 'border-box', marginBottom: '8px',
                     }}
                   />
-                  <input
-                    type="password" required autoComplete="new-password" placeholder={t.settings.guest_link_password_label}
+                  <PasswordInput
+                    required autoComplete="new-password" placeholder={t.settings.guest_link_password_label}
                     value={guestLinkPassword} onChange={e => setGuestLinkPassword(e.target.value)}
                     style={{
                       width: '100%', padding: '10px 12px', borderRadius: '8px',
