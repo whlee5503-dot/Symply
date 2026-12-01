@@ -1,5 +1,7 @@
 import { useState } from 'react'
 import type { User } from 'firebase/auth'
+import { doc, setDoc } from 'firebase/firestore'
+import { db } from '../lib/firebase'
 import { LineChart, Line, XAxis, YAxis, ResponsiveContainer } from 'recharts'
 import type { ChronicCondition } from '../types'
 import { useLanguage } from '../contexts/LanguageContext'
@@ -150,8 +152,18 @@ export default function OnboardingPage({ onComplete }: { onComplete: () => void 
       const existing = (() => {
         try { return JSON.parse(localStorage.getItem(PROFILE_KEY) ?? '{}') } catch { return {} }
       })()
-      const updated = { ...existing, conditions, medications: existing.medications ?? [] }
+      // Skipping the question must not erase an earlier choice. A single choice
+      // also becomes the primary condition, as it does on the settings screen.
+      const choice = conditions.length > 0
+        ? { conditions, ...(conditions.length === 1 && { primaryCondition: conditions[0] }) }
+        : {}
+      const updated = { conditions: [], ...existing, ...choice, medications: existing.medications ?? [] }
       localStorage.setItem(PROFILE_KEY, JSON.stringify(updated))
+      if (user && conditions.length > 0) {
+        // Not awaited, so a slow network does not block the first screen.
+        setDoc(doc(db, 'users', user.uid), choice, { merge: true })
+          .catch(err => console.error('Failed to save onboarding conditions', err))
+      }
       if (user) markOnboarded(user.uid)
       trackEvent('signup_completed', { condition_count: conditions.length })
       onComplete()
