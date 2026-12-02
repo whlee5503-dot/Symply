@@ -39,7 +39,7 @@ export default function PasswordInput({ style, ...inputProps }: Props) {
                     color: 'var(--color-text-muted)',
                 }}
             >
-                {visible ? <EyeOff size={18} /> : <Eye size={18} />}
+                {visible ? <Eye size={18} /> : <EyeOff size={18} />}
             </button>
         </div>
     )
