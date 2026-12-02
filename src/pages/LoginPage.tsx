@@ -11,6 +11,7 @@ function authErrorMessage(err: unknown, t: typeof TEXT['en']): string {
   if (code === 'auth/email-already-in-use') return t.errEmailInUse
   if (code === 'auth/weak-password') return t.errWeakPassword
   if (code === 'auth/invalid-email') return t.errInvalidEmail
+  if (code === 'auth/too-many-requests') return t.errTooMany
   return t.errGeneric
 }
 
@@ -36,6 +37,10 @@ const TEXT = {
     errWeakPassword: 'Password should be at least 6 characters.',
     errInvalidEmail: 'Please enter a valid email address.',
     errGeneric: 'Something went wrong. Please try again.',
+    errTooMany: 'Too many attempts. Please try again later.',
+    forgot: 'Forgot your password?',
+    resetNeedEmail: 'Please enter your email above first.',
+    resetSent: 'If this email is registered, we sent a password reset link. If you do not see it, check your spam folder. (Accounts created with Google have no password.)',
   },
   es: {
     sub: 'Registra tus síntomas, descubre patrones\ny lleva evidencia a tu médico.',
@@ -58,6 +63,10 @@ const TEXT = {
     errWeakPassword: 'La contraseña debe tener al menos 6 caracteres.',
     errInvalidEmail: 'Introduce un correo electrónico válido.',
     errGeneric: 'Algo salió mal. Inténtalo de nuevo.',
+    errTooMany: 'Demasiados intentos. Inténtalo más tarde.',
+    forgot: '¿Olvidaste tu contraseña?',
+    resetNeedEmail: 'Primero introduce tu correo electrónico arriba.',
+    resetSent: 'Si este correo está registrado, enviamos un enlace para restablecer la contraseña. Si no lo ves, revisa la carpeta de spam. (Las cuentas creadas con Google no tienen contraseña.)',
   },
   ko: {
     sub: '증상을 기록하고, 패턴을 발견하고,\n의사에게 증거를 가져가세요.',
@@ -80,17 +89,22 @@ const TEXT = {
     errWeakPassword: '비밀번호는 6자 이상이어야 합니다.',
     errInvalidEmail: '올바른 이메일 주소를 입력해주세요.',
     errGeneric: '문제가 발생했습니다. 다시 시도해주세요.',
+    errTooMany: '요청이 너무 많습니다. 잠시 후 다시 시도해주세요.',
+    forgot: '비밀번호를 잊으셨나요?',
+    resetNeedEmail: '위에 이메일을 먼저 입력해주세요.',
+    resetSent: '가입된 이메일이라면 비밀번호 재설정 메일을 보냈습니다. 메일이 보이지 않으면 스팸함도 확인해주세요. (Google로 가입한 계정은 비밀번호가 없습니다.)',
   },
 }
 
 export default function LoginPage() {
-  const { signInWithGoogle, signInWithEmail, signUpWithEmail, signInAsGuest } = useAuth()
+  const { signInWithGoogle, signInWithEmail, signUpWithEmail, signInAsGuest, sendPasswordReset } = useAuth()
   const { language, setLanguage } = useLanguage()
   const [showEmailForm, setShowEmailForm] = useState(false)
   const [mode, setMode] = useState<'signin' | 'signup'>('signin')
   const [email, setEmail] = useState('')
   const [password, setPassword] = useState('')
   const [error, setError] = useState('')
+  const [notice, setNotice] = useState('')
   const [busy, setBusy] = useState(false)
 
   const t = TEXT[language as keyof typeof TEXT] ?? TEXT.en
@@ -104,6 +118,26 @@ export default function LoginPage() {
       else await signUpWithEmail(email, password)
     } catch (err) {
       setError(authErrorMessage(err, t))
+    } finally {
+      setBusy(false)
+    }
+  }
+  async function handleForgotPassword() {
+    setError('')
+    setNotice('')
+    if (!email.trim()) {
+      setError(t.resetNeedEmail)
+      return
+    }
+    setBusy(true)
+    try {
+      await sendPasswordReset(email.trim(), language)
+      setNotice(t.resetSent)
+    } catch (err) {
+      const code = (err as { code?: string })?.code
+      // Do not reveal whether the email is registered.
+      if (code === 'auth/user-not-found') setNotice(t.resetSent)
+      else setError(authErrorMessage(err, t))
     } finally {
       setBusy(false)
     }
@@ -195,7 +229,18 @@ export default function LoginPage() {
               placeholder={t.passwordLabel} value={password}
               onChange={e => setPassword(e.target.value)} style={inputStyle}
             />
+            {mode === 'signin' && (
+              <div style={{ textAlign: 'right', marginBottom: '10px' }}>
+                <button
+                  type="button" onClick={handleForgotPassword} disabled={busy}
+                  style={{ background: 'none', border: 'none', color: 'var(--color-primary)', fontSize: '0.8rem', cursor: busy ? 'default' : 'pointer', padding: 0 }}
+                >
+                  {t.forgot}
+                </button>
+              </div>
+            )}
             {error && <p style={{ color: '#dc2626', fontSize: '0.8rem', marginBottom: '10px' }}>{error}</p>}
+            {notice && <p style={{ color: '#15803d', fontSize: '0.8rem', lineHeight: 1.5, marginBottom: '10px' }}>{notice}</p>}
             <button
               type="submit" disabled={busy}
               style={{ width: '100%', padding: '14px 24px', borderRadius: '14px', border: 'none', backgroundColor: 'var(--color-primary)', color: 'white', fontSize: '0.95rem', fontWeight: 700, cursor: busy ? 'default' : 'pointer', opacity: busy ? 0.7 : 1 }}
@@ -205,14 +250,14 @@ export default function LoginPage() {
             <div style={{ display: 'flex', justifyContent: 'space-between', marginTop: '12px' }}>
               <button
                 type="button"
-                onClick={() => { setMode(m => m === 'signin' ? 'signup' : 'signin'); setError('') }}
+                onClick={() => { setMode(m => m === 'signin' ? 'signup' : 'signin'); setError(''); setNotice('') }}
                 style={{ background: 'none', border: 'none', color: 'var(--color-primary)', fontSize: '0.8rem', cursor: 'pointer', padding: 0 }}
               >
                 {mode === 'signin' ? t.switchToSignUp : t.switchToSignIn}
               </button>
               <button
                 type="button"
-                onClick={() => { setShowEmailForm(false); setError('') }}
+                onClick={() => { setShowEmailForm(false); setError(''); setNotice('') }}
                 style={{ background: 'none', border: 'none', color: 'var(--color-text-muted)', fontSize: '0.8rem', cursor: 'pointer', padding: 0 }}
               >
                 ← {t.google}

@@ -4,7 +4,7 @@ import {
 import {
   onAuthStateChanged, signInWithPopup, signOut, type User,
   signInWithEmailAndPassword, createUserWithEmailAndPassword, signInAnonymously,
-  linkWithPopup, linkWithCredential, EmailAuthProvider,
+  linkWithPopup, linkWithCredential, EmailAuthProvider, sendPasswordResetEmail,
 } from 'firebase/auth'
 import { doc, getDoc, setDoc, serverTimestamp } from 'firebase/firestore'
 import { auth, db, googleProvider } from '../lib/firebase'
@@ -18,6 +18,7 @@ interface AuthContextValue {
   signInWithEmail: (email: string, password: string) => Promise<void>
   signUpWithEmail: (email: string, password: string) => Promise<void>
   signInAsGuest: () => Promise<void>
+  sendPasswordReset: (email: string, languageCode: string) => Promise<void>
   signOutUser: () => Promise<void>
 }
 
@@ -102,6 +103,11 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     await createUserWithEmailAndPassword(auth, email, password)
   }
   const signInAsGuest = async () => { await signInAnonymously(auth) }
+  // The reset email is sent in the app's current language.
+  const sendPasswordReset = async (email: string, languageCode: string) => {
+    auth.languageCode = languageCode
+    await sendPasswordResetEmail(auth, email)
+  }
   const signOutUser = async () => {
     await signOut(auth)
     clearPersonalData()
@@ -110,7 +116,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   return (
     <AuthContext.Provider value={{
       user, loading, isPro,
-      signInWithGoogle, signInWithEmail, signUpWithEmail, signInAsGuest, signOutUser,
+      signInWithGoogle, signInWithEmail, signUpWithEmail, signInAsGuest, sendPasswordReset, signOutUser,
     }}>
       {children}
     </AuthContext.Provider>
