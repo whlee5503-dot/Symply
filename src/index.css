@@ -1,6 +1,7 @@
 @import "tailwindcss";
 
-html, body {
+html,
+body {
   margin: 0;
   padding: 0;
   height: 100%;
@@ -17,58 +18,90 @@ html, body {
 ───────────────────────────────────────────── */
 :root {
   /* Brand — purple/violet for chronic illness care */
-  --color-primary:        #7c3aed; /* violet-600 */
-  --color-primary-dark:   #6d28d9; /* violet-700 */
-  --color-primary-light:  #ede9fe; /* violet-100 */
-  --color-secondary:      #db2777; /* pink-600 */
-  --color-secondary-light:#fce7f3; /* pink-100 */
+  --color-primary: #7c3aed;
+  /* violet-600 */
+  --color-primary-dark: #6d28d9;
+  /* violet-700 */
+  --color-primary-light: #ede9fe;
+  /* violet-100 */
+  --color-secondary: #db2777;
+  /* pink-600 */
+  --color-secondary-light: #fce7f3;
+  /* pink-100 */
 
   /* Semantic */
-  --color-danger:         #ef4444; /* red-500 */
-  --color-warning:        #f59e0b; /* amber-500 */
-  --color-success:        #22c55e; /* green-500 */
-  --color-info:           #3b82f6; /* blue-500 */
+  --color-danger: #ef4444;
+  /* red-500 */
+  --color-warning: #f59e0b;
+  /* amber-500 */
+  --color-success: #22c55e;
+  /* green-500 */
+  --color-info: #3b82f6;
+  /* blue-500 */
 
   /* Surface */
-  --color-bg:             #faf5ff; /* violet-50 */
-  --color-surface:        #ffffff;
-  --color-surface-2:      #f5f3ff; /* violet-50 */
-  --color-border:         #e4e0f7; /* violet-100 */
+  --color-bg: #faf5ff;
+  /* violet-50 */
+  --color-surface: #ffffff;
+  --color-surface-2: #f5f3ff;
+  /* violet-50 */
+  --color-border: #e4e0f7;
+  /* violet-100 */
 
   /* Text */
-  --color-text:           #1e1b4b; /* indigo-950 */
-  --color-text-muted:     #6b7280; /* gray-500 */
-  --color-text-inverse:   #ffffff;
+  --color-text: #1e1b4b;
+  /* indigo-950 */
+  --color-text-muted: #6b7280;
+  /* gray-500 */
+  --color-text-inverse: #ffffff;
 
   /* Pain scale colors */
-  --color-pain-low:       #22c55e; /* green */
-  --color-pain-mid:       #f59e0b; /* amber */
-  --color-pain-high:      #ef4444; /* red */
+  --color-pain-low: #22c55e;
+  /* green */
+  --color-pain-mid: #f59e0b;
+  /* amber */
+  --color-pain-high: #ef4444;
+  /* red */
 }
 
 /* ─────────────────────────────────────────────
    Dark Mode — html.dark 클래스 기반
 ───────────────────────────────────────────── */
 html.dark {
-  --color-primary:        #a78bfa; /* violet-400 */
-  --color-primary-dark:   #7c3aed; /* violet-600 */
-  --color-primary-light:  #2e1065; /* violet-950 */
-  --color-secondary:      #f472b6; /* pink-400 */
-  --color-secondary-light:#500724; /* pink-950 */
+  --color-primary: #a78bfa;
+  /* violet-400 */
+  --color-primary-dark: #7c3aed;
+  /* violet-600 */
+  --color-primary-light: #2e1065;
+  /* violet-950 */
+  --color-secondary: #f472b6;
+  /* pink-400 */
+  --color-secondary-light: #500724;
+  /* pink-950 */
 
-  --color-danger:         #f87171; /* red-400 */
-  --color-warning:        #fbbf24; /* amber-400 */
-  --color-success:        #4ade80; /* green-400 */
-  --color-info:           #60a5fa; /* blue-400 */
+  --color-danger: #f87171;
+  /* red-400 */
+  --color-warning: #fbbf24;
+  /* amber-400 */
+  --color-success: #4ade80;
+  /* green-400 */
+  --color-info: #60a5fa;
+  /* blue-400 */
 
-  --color-bg:             #0f0a1e; /* very dark violet */
-  --color-surface:        #1a1030; /* dark violet */
-  --color-surface-2:      #241848; /* dark violet 2 */
-  --color-border:         #3b2f6e; /* violet-900 */
+  --color-bg: #0f0a1e;
+  /* very dark violet */
+  --color-surface: #1a1030;
+  /* dark violet */
+  --color-surface-2: #241848;
+  /* dark violet 2 */
+  --color-border: #3b2f6e;
+  /* violet-900 */
 
-  --color-text:           #ede9fe; /* violet-100 */
-  --color-text-muted:     #a78bfa; /* violet-400 */
-  --color-text-inverse:   #1e1b4b;
+  --color-text: #ede9fe;
+  /* violet-100 */
+  --color-text-muted: #a78bfa;
+  /* violet-400 */
+  --color-text-inverse: #1e1b4b;
 }
 
 /* ─────────────────────────────────────────────
@@ -89,10 +122,15 @@ html {
 
 body {
   background-color: var(--color-bg);
+  /* Korean text wraps at spaces, not in the middle of a word. */
+  word-break: keep-all;
+  overflow-wrap: break-word;
 }
 
 /* Smooth transitions for theme switching */
-*, *::before, *::after {
+*,
+*::before,
+*::after {
   transition: background-color 0.2s ease, border-color 0.2s ease;
 }
 

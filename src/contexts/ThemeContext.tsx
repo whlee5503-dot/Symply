@@ -16,7 +16,7 @@ export function ThemeProvider({ children }: { children: ReactNode }) {
   const [mode, setModeState] = useState<ThemeMode>(() => {
     const saved = localStorage.getItem(STORAGE_KEY)
     if (saved === 'light' || saved === 'dark' || saved === 'system') return saved
-    return 'system'
+    return 'light'
   })
 
   const getSystemResolved = (): 'light' | 'dark' =>
