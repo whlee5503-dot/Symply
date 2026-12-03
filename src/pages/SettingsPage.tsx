@@ -145,6 +145,7 @@ export default function SettingsPage() {
     }
   }
   const [showGuestEmailForm, setShowGuestEmailForm] = useState(false)
+  const [showHaveAccount, setShowHaveAccount] = useState(false)
   const [guestLinkEmail, setGuestLinkEmail] = useState('')
   const [guestLinkPassword, setGuestLinkPassword] = useState('')
   const [guestLinkError, setGuestLinkError] = useState('')
@@ -580,6 +581,48 @@ export default function SettingsPage() {
                   </div>
                 </form>
               )}
+
+              <div style={{ marginTop: '14px', paddingTop: '12px', borderTop: '1px solid var(--color-border)' }}>
+                {!showHaveAccount ? (
+                  <button
+                    type="button"
+                    onClick={() => setShowHaveAccount(true)}
+                    style={{
+                      width: '100%', padding: '8px', border: 'none', background: 'none',
+                      color: 'var(--color-text-muted)', fontSize: '0.82rem', cursor: 'pointer',
+                      textDecoration: 'underline',
+                    }}
+                  >
+                    {t.settings.guest_have_account}
+                  </button>
+                ) : (
+                  <div>
+                    <p style={{ fontSize: '0.82rem', color: 'var(--color-text)', lineHeight: 1.5, marginBottom: '10px', textAlign: 'center' }}>
+                      {t.settings.guest_have_account_confirm}
+                    </p>
+                    <div style={{ display: 'flex', gap: '8px' }}>
+                      <button
+                        type="button"
+                        onClick={() => setShowHaveAccount(false)}
+                        style={{
+                          flex: 1, padding: '10px', borderRadius: '10px',
+                          border: '1px solid var(--color-border)', background: 'none',
+                          color: 'var(--color-text-muted)', fontSize: '0.85rem', cursor: 'pointer',
+                        }}
+                      >{t.settings.sign_out_cancel}</button>
+                      <button
+                        type="button"
+                        onClick={signOutUser}
+                        style={{
+                          flex: 1, padding: '10px', borderRadius: '10px', border: 'none',
+                          background: '#ef4444', color: '#fff',
+                          fontWeight: 700, fontSize: '0.85rem', cursor: 'pointer',
+                        }}
+                      >{t.settings.guest_have_account_yes}</button>
+                    </div>
+                  </div>
+                )}
+              </div>
             </div>
           </SettingsCard>
         </>
