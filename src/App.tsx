@@ -38,7 +38,7 @@ function AppRoutes() {
     if (!user) return
     const lang = navigator.language.startsWith('ko') ? 'ko' : navigator.language.startsWith('es') ? 'es' : 'en'
     initNotifications(
-      lang === 'ko' ? '💜 Symply 체크인 시간이에요' : lang === 'es' ? '💜 Hora de registrar síntomas' : '�� Time for your daily check-in',
+      lang === 'ko' ? '💜 Symply 체크인 시간이에요' : lang === 'es' ? '💜 Hora de registrar síntomas' : '💜 Time for your daily check-in',
       lang === 'ko' ? '오늘 증상을 기록하고 패턴을 추적하세요.' : lang === 'es' ? 'Registra tus síntomas de hoy.' : 'Log your symptoms and track your patterns.'
     )
   }, [user])

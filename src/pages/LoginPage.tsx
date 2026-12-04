@@ -1,6 +1,6 @@
 import { useState } from 'react'
 import { useAuth } from '../contexts/AuthContext'
-import { useLanguage } from '../contexts/LanguageContext'
+import { useLanguage, AVAILABLE_LANGS } from '../contexts/LanguageContext'
 import { isKakaoInApp } from '../lib/platform'
 import KakaoLoginNotice from '../components/KakaoLoginNotice'
 import PasswordInput from '../components/PasswordInput'
@@ -282,7 +282,7 @@ export default function LoginPage() {
         </p>
         {/* 언어 토글 — 3버튼 */}
         <div style={{ marginTop: '24px', display: 'flex', gap: '4px', justifyContent: 'center' }}>
-          {(['en', 'es', 'ko'] as const).map(lang => (
+          {AVAILABLE_LANGS.map(lang => (
             <button
               key={lang}
               onClick={() => setLanguage(lang)}
