@@ -56,12 +56,7 @@ const CONDITIONS: { value: ChronicCondition; labelKey: string; emoji: string }[]
 type SlideId = 'welcome' | 'problem' | 'how' | 'conditions' | 'ready'
 const SLIDE_IDS: SlideId[] = ['welcome', 'problem', 'how', 'conditions', 'ready']
 
-function detectPlatform(): 'ios' | 'android' | 'other' {
-  const ua = navigator.userAgent.toLowerCase()
-  if (/iphone|ipad|ipod/.test(ua)) return 'ios'
-  if (/android/.test(ua)) return 'android'
-  return 'other'
-}
+
 
 function ProgressDots({ current, total }: { current: number; total: number }) {
   return (
@@ -113,7 +108,6 @@ export default function OnboardingPage({ onComplete }: { onComplete: () => void 
   const { t } = useLanguage()
   const { user } = useAuth()
   const o = t.onboarding
-  const platform = detectPlatform()
 
   const [step, setStep] = useState(0)
   const [conditions, setConditions] = useState<ChronicCondition[]>([])
@@ -122,7 +116,6 @@ export default function OnboardingPage({ onComplete }: { onComplete: () => void 
   const isLast = step === SLIDE_IDS.length - 1
   const isConditions = slideId === 'conditions'
   const isHow = slideId === 'how'
-  const isReady = slideId === 'ready'
 
   // Slide content from translations
   const SLIDES: Record<SlideId, { icon: string | null; title: string; body: string | null }> = {
@@ -135,11 +128,6 @@ export default function OnboardingPage({ onComplete }: { onComplete: () => void 
 
   const slide = SLIDES[slideId]
 
-  const tipKey = platform === 'ios'
-    ? o.slide_ready_tip_ios
-    : platform === 'android'
-      ? o.slide_ready_tip_android
-      : o.slide_ready_tip_other
 
   const toggleCondition = (c: ChronicCondition) => {
     setConditions(prev =>
@@ -324,16 +312,7 @@ export default function OnboardingPage({ onComplete }: { onComplete: () => void 
             })}
           </div>
         )}
-        {isReady && (
-          <div style={{
-            backgroundColor: 'var(--color-primary-light)',
-            borderRadius: '16px', padding: '16px', marginTop: '8px',
-          }}>
-            <p style={{ fontSize: '0.88rem', color: 'var(--color-primary)', lineHeight: 1.55, fontWeight: 500 }}>
-              {tipKey}
-            </p>
-          </div>
-        )}
+
       </div>
 
       <div style={{ width: '100%', maxWidth: 440, marginTop: '32px' }}>

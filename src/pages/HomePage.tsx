@@ -175,6 +175,8 @@ export default function HomePage() {
   }, [])
 
   const triggerPriority = getTriggerPriority(primaryCondition)
+  // The star note is only useful when at least one factor actually shows a star.
+  const hasStrongTrigger = Object.values(triggerPriority).some(d => d?.strength === 'strong')
 
   useEffect(() => {
     getLog(today, user?.uid).then(existing => {
@@ -337,7 +339,7 @@ export default function HomePage() {
         <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '10px' }}>
           <p style={{ fontWeight: 600, fontSize: '0.95rem', color: 'var(--color-text)', margin: 0 }}>{t.home.triggers_section}</p>
         </div>
-        {primaryCondition && (
+        {primaryCondition && hasStrongTrigger && (
           <p style={{ fontSize: '0.72rem', color: 'var(--color-text-muted)', marginBottom: '10px', lineHeight: 1.4 }}>
             {t.home.triggers_primary_hint}
           </p>
